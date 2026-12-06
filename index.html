@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Record · Heavy Dashboard</title>
+    <!-- Google Fonts & Font Awesome for crisp icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for clean, professional charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        /* main container – heavy but clean */
+        .dashboard {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* header area */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title-section h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0b1c33;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-section h1 i {
+            color: #2563eb;
+            font-size: 26px;
+        }
+
+        .title-section .sub {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 400;
+            border-left: 3px solid #2563eb;
+            padding-left: 10px;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: white;
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e9eef3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e293b;
+        }
+
+        .badge i {
+            font-size: 14px;
+        }
+
+        .badge-success {
+            background: #e9f7ef;
+            border-color: #c6e9d7;
+            color: #0c6e3f;
+        }
+
+        .badge-warning {
+            background: #fff8e6;
+            border-color: #fde9b8;
+            color: #b45a0c;
+        }
+
+        .badge-neutral {
+            background: #edf2f7;
+            border-color: #d0dae6;
+            color: #334155;
+        }
+
+        /* KPI row — heavy with numbers and micro charts */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px 20px;
+            box-shadow: 0 8px 20px -6px rgba(0, 20, 40, 0.06);
+            border: 1px solid #eef2f6;
+            transition: 0.15s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: #cbd5e1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-value {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0b1c33;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            color: #0b7b3e;
+            background: #e0f2e6;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+
+        .trend-down {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+
+        .trend-neutral {
+            color: #475569;
+            background: #eef2f6;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+
+        /* middle charts row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 22px 18px;
+            border: 1px solid #eef2f6;
+            box-shadow: 0 8px 20px -6px rgba(0, 20, 40, 0.04);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .chart-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0b1c33;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-header h3 i {
+            color: #2563eb;
+            font-size: 15px;
+        }
+
+        .chip-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chip {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 40px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chip.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+            max-height: 220px;
+        }
+
+        .chart-card canvas {
+            max-height: 240px;
+        }
+
+        /* lower section: table + extra badges */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 3fr 1.2fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            padding: 20px 22px;
+            box-shadow: 0 8px 20px -6px rgba(0, 20, 40, 0.04);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0b1c33;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-header .badge {
+            font-size: 12px;
+            padding: 5px 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 8px 12px 8px;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e9eef3;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #f0f4f9;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #e2f3e8;
+            color: #0a6e3b;
+        }
+
+        .status-pending {
+            background: #fff3dc;
+            color: #a95e0a;
+        }
+
+        .status-refund {
+            background: #fee7e7;
+            color: #b81c1c;
+        }
+
+        .extra-badge-panel {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            padding: 22px 20px;
+            box-shadow: 0 8px 20px -6px rgba(0, 20, 40, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .large-badge {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e9eef3;
+            color: #1e293b;
+            flex: 1 0 auto;
+        }
+
+        .large-badge i {
+            color: #2563eb;
+        }
+
+        .large-badge .badge-value {
+            margin-left: auto;
+            background: #eef2f6;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #334155;
+        }
+
+        /* subtle divider */
+        .divider {
+            height: 1px;
+            background: #eef2f6;
+            margin: 4px 0 8px;
+        }
+
+        /* utility */
+        .text-muted {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .fw-600 {
+            font-weight: 600;
+        }
+
+        i.fa-regular, i.fas, i.far {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- TOP BAR: title + badges -->
+        <div class="top-bar">
+            <div class="title-section">
+                <h1>
+                    <i class="fas fa-chart-pie"></i> Sales command
+                </h1>
+                <div class="sub">Q4 2024 · Updated 2 min ago</div>
+            </div>
+            <div class="badge-group">
+                <div class="badge badge-success">
+                    <i class="fas fa-arrow-up"></i> +12.4% YoY
+                </div>
+                <div class="badge badge-warning">
+                    <i class="fas fa-clock"></i> 3 pending
+                </div>
+                <div class="badge badge-neutral">
+                    <i class="fas fa-database"></i> live data
+                </div>
+                <div class="badge">
+                    <i class="fas fa-user-circle"></i> Alex R.
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI CARDS (heavy data) -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fas fa-dollar-sign" style="color:#2563eb;"></i> Total revenue</div>
+                <div class="kpi-value">$1,284,600</div>
+                <div class="kpi-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 8.2%</span> <span class="text-muted">vs last quarter</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fas fa-shopping-bag" style="color:#2563eb;"></i> Orders</div>
+                <div class="kpi-value">8,432</div>
+                <div class="kpi-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 5.1%</span> <span class="text-muted">vs last quarter</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fas fa-chart-line" style="color:#2563eb;"></i> Avg. order value</div>
+                <div class="kpi-value">$152.3</div>
+                <div class="kpi-trend"><span class="trend-neutral"><i class="fas fa-minus"></i> 0.4%</span> <span class="text-muted">vs last quarter</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fas fa-undo-alt" style="color:#2563eb;"></i> Refund rate</div>
+                <div class="kpi-value">1.8%</div>
+                <div class="kpi-trend"><span class="trend-down"><i class="fas fa-arrow-down"></i> 0.3%</span> <span class="text-muted">improvement</span></div>
+            </div>
+        </div>
+
+        <!-- CHARTS ROW: bar + doughnut -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-bar"></i> Monthly sales performance</h3>
+                    <div class="chip-group">
+                        <span class="chip active">Revenue</span>
+                        <span class="chip">Orders</span>
+                    </div>
+                </div>
+                <canvas id="salesBarChart" width="600" height="220"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Sales by channel</h3>
+                    <div class="chip-group">
+                        <span class="chip active">2024</span>
+                    </div>
+                </div>
+                <canvas id="channelDoughnut" width="300" height="220"></canvas>
+            </div>
+        </div>
+
+        <!-- BOTTOM: table + badge panel -->
+        <div class="bottom-grid">
+            <!-- recent transactions table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3><i class="fas fa-receipt"></i> Recent transactions</h3>
+                    <div class="badge badge-neutral"><i class="fas fa-sync-alt"></i> 12 new</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#ORD-9842</td>
+                            <td>Emma Watson</td>
+                            <td>$342.00</td>
+                            <td><span class="status-badge status-paid">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-9841</td>
+                            <td>Liam Chen</td>
+                            <td>$1,250.00</td>
+                            <td><span class="status-badge status-paid">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-9840</td>
+                            <td>Priya Kapoor</td>
+                            <td>$89.99</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-9839</td>
+                            <td>Carlos M.</td>
+                            <td>$567.50</td>
+                            <td><span class="status-badge status-paid">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-9838</td>
+                            <td>Yuki Tanaka</td>
+                            <td>$210.00</td>
+                            <td><span class="status-badge status-refund">Refund</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-9837</td>
+                            <td>Fatima Al-Zahra</td>
+                            <td>$1,899.00</td>
+                            <td><span class="status-badge status-paid">Paid</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- extra badge panel (heavy, rich) -->
+            <div class="extra-badge-panel">
+                <div class="panel-section">
+                    <h4><i class="fas fa-tag"></i> Top products</h4>
+                    <div class="badge-list">
+                        <div class="large-badge">
+                            <i class="fas fa-laptop"></i> Pro Laptop <span class="badge-value">342</span>
+                        </div>
+                        <div class="large-badge">
+                            <i class="fas fa-headphones"></i> ANC Headphones <span class="badge-value">289</span>
+                        </div>
+                        <div class="large-badge">
+                            <i class="fas fa-mobile-alt"></i> Smartphone X <span class="badge-value">211</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="panel-section">
+                    <h4><i class="fas fa-flag"></i> Store status</h4>
+                    <div class="badge-list">
+                        <div class="large-badge">
+                            <i class="fas fa-check-circle" style="color:#0b7b3e;"></i> Online <span class="badge-value">24/7</span>
+                        </div>
+                        <div class="large-badge">
+                            <i class="fas fa-exclamation-triangle" style="color:#b45a0c;"></i> Low stock <span class="badge-value">3 items</span>
+                        </div>
+                        <div class="large-badge">
+                            <i class="fas fa-truck"></i> Pending shipments <span class="badge-value">8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="panel-section">
+                    <h4><i class="fas fa-calendar-alt"></i> Quick metrics</h4>
+                    <div class="badge-list">
+                        <div class="large-badge">
+                            <i class="fas fa-users"></i> New customers <span class="badge-value">1,204</span>
+                        </div>
+                        <div class="large-badge">
+                            <i class="fas fa-star"></i> CSAT <span class="badge-value">4.8/5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Bar chart – monthly sales (clean, no AI slop)
+            const ctxBar = document.getElementById('salesBarChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Revenue (k$)',
+                        data: [82, 91, 105, 112, 98, 124, 135, 142, 128, 150, 168, 184],
+                        backgroundColor: '#2563eb',
+                        borderRadius: 6,
+                        barPercentage: 0.65,
+                        categoryPercentage: 0.8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => ` $${context.raw}k`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#eef2f6', drawBorder: false },
+                            ticks: { callback: (val) => '$' + val + 'k', font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // Doughnut chart – channel split
+            const ctxDoughnut = document.getElementById('channelDoughnut').getContext('2d');
+            new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Online', 'Retail', 'Wholesale', 'Partner'],
+                    datasets: [{
+                        data: [58, 22, 12, 8],
+                        backgroundColor: ['#2563eb', '#3b82f6', '#93c5fd', '#bfdbfe'],
+                        borderWidth: 0,
+                        hoverOffset: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, padding: 12, font: { size: 11, weight: '500' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => ` ${context.label}: ${context.raw}%`
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+
+    <!-- ensure fonts & icons are crisp – no extra bloat -->
+</body>
+</html>
