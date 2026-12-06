@@ -3,6 +3,7 @@
 A heavy, data-dense sales dashboard built with plain HTML, CSS, and Chart.js. Clean, professional styling - no "AI slop" vibes.
 
 ## Preview
+<img width="1352" height="639" alt="image" src="https://github.com/user-attachments/assets/3e070d91-701f-44b9-a26b-7c7acfc0d944" />
 
 The dashboard includes:
 - **KPI cards** with revenue, orders, average order value, and refund rate - each with trend indicators
